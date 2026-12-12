@@ -1,66 +1,129 @@
-﻿@{
-    ViewData["Title"] = "Index";
+@{
+    ViewData["Title"] = "Chat";
 }
 
-<h1>Chat</h1>
-<input type="text" id="txt" />
-<input type="button" value="send" id="sendButton" />
-<br />
-<ul id="ul"></ul>
+@section Styles {
+    <link rel="stylesheet" href="~/css/chat.css" asp-append-version="true" />
+}
+
+<div class="chat-experience">
+    <div class="ambient-glow ambient-glow-one"></div>
+    <div class="ambient-glow ambient-glow-two"></div>
+
+    <div class="chat-window">
+        <aside class="chat-sidebar">
+            <a class="chat-brand" asp-controller="Chat" asp-action="Index" aria-label="SignalR Chat home">
+                <span class="brand-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M4.75 5.75A2.75 2.75 0 0 1 7.5 3h9A2.75 2.75 0 0 1 19.25 5.75v7.5A2.75 2.75 0 0 1 16.5 16h-5.1l-4.65 3.2V16h-.75a2.75 2.75 0 0 1-2.75-2.75v-7.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 8h8M8 11.5h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                </span>
+                <span>signal<span class="brand-accent">r</span><small>YOUR SPACE TO TALK</small></span>
+            </a>
+
+            <div class="sidebar-label">YOUR WORKSPACE</div>
+            <div class="workspace-card">
+                <div class="workspace-card-top"><span class="workspace-symbol">✳</span><span class="workspace-menu">•••</span></div>
+                <strong>Community</strong>
+                <span class="workspace-caption">A little room for big ideas.</span>
+                <span class="workspace-live"><i></i> LIVE SPACE</span>
+            </div>
+
+            <div class="sidebar-label channel-label">CHANNELS <span>01</span></div>
+            <div class="channel-item active" aria-current="page">
+                <span class="channel-hash">#</span>
+                <span>lobby</span>
+                <span class="channel-pulse"></span>
+            </div>
+
+            <div class="sidebar-note">
+                <span class="note-sparkle">✦</span>
+                <p>Good conversations<br />start with a hello.</p>
+                <span class="note-decoration">✳</span>
+            </div>
+
+            <div class="sidebar-profile">
+                <div class="profile-avatar" id="profileAvatar">?</div>
+                <div class="profile-copy"><strong id="profileName">Guest</strong><span>Ready to connect</span></div>
+                <button class="profile-edit" id="changeNameButton" type="button" aria-label="Change display name" title="Change display name">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 20h9" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="m16.5 3.5 4 4L8 20H4v-4L16.5 3.5Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+                </button>
+            </div>
+        </aside>
+
+        <main class="chat-main">
+            <header class="chat-header">
+                <div class="channel-heading">
+                    <div class="channel-icon">#</div>
+                    <div><h1>lobby</h1><p>Your place to say what’s on your mind.</p></div>
+                </div>
+                <div class="header-actions">
+                    <div class="connection-pill is-connecting" id="connectionStatus" role="status" aria-live="polite">
+                        <span class="connection-dot"></span><span id="connectionText">Connecting</span>
+                    </div>
+                    <div class="header-divider"></div>
+                    <div class="header-avatar" id="headerAvatar">?</div>
+                </div>
+            </header>
+
+            <section class="chat-feed" aria-label="Chat messages">
+                <div class="day-divider"><span>THE BEGINNING</span></div>
+                <div class="welcome-card" id="welcomeCard">
+                    <div class="welcome-orbit orbit-one"></div>
+                    <div class="welcome-orbit orbit-two"></div>
+                    <div class="welcome-illustration" aria-hidden="true">
+                        <span class="illustration-star star-a">✦</span>
+                        <span class="illustration-star star-b">✧</span>
+                        <span class="illustration-bubble bubble-back"></span>
+                        <span class="illustration-bubble bubble-front"><i></i><i></i><i></i></span>
+                    </div>
+                    <div class="welcome-copy">
+                        <span class="eyebrow"><i></i> A FRESH CONVERSATION</span>
+                        <h2>Every great chat<br />starts <em>somewhere.</em></h2>
+                        <p>Drop a thought, share a hello, or just see where the conversation goes.</p>
+                    </div>
+                </div>
+                <div class="message-list" id="messageList" aria-live="polite" aria-relevant="additions"></div>
+                <div class="typing-indicator" id="typingIndicator" aria-live="polite">
+                    <span class="typing-dots"><i></i><i></i><i></i></span><span>Sending your message</span>
+                </div>
+            </section>
+
+            <footer class="composer-area">
+                <form id="chatForm" autocomplete="off">
+                    <div class="composer-box">
+                        <textarea id="txt" rows="1" maxlength="2000" placeholder="Write something worth sharing..." aria-label="Write a message" disabled></textarea>
+                        <div class="composer-bottom">
+                            <div class="composer-hint"><span class="hint-key">↵</span> <span>to send</span><span class="hint-separator">·</span><span class="hint-key">Shift + ↵</span><span>for a new line</span></div>
+                            <div class="composer-controls"><span class="character-count" id="characterCount">0 / 2000</span>
+                                <button class="send-button" id="sendButton" type="submit" aria-label="Send message" disabled>
+                                    <span>Send</span>
+                                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 3 10.8 13.2M21 3l-6.5 18-3.7-7.8L3 9.5 21 3Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </form>
+                <div class="composer-footnote"><span class="save-icon">✓</span> Your messages are saved to the conversation.</div>
+            </footer>
+        </main>
+    </div>
+
+    <div class="name-overlay" id="nameOverlay" role="dialog" aria-modal="true" aria-labelledby="nameTitle" aria-describedby="nameDescription">
+        <form class="name-dialog" id="nameForm">
+            <div class="dialog-mark"><span class="dialog-mark-icon">✳</span><span class="dialog-mark-glow"></span></div>
+            <span class="dialog-eyebrow">WELCOME TO THE LOBBY</span>
+            <h2 id="nameTitle">First, what should<br />we call you?</h2>
+            <p id="nameDescription">Pick a name and join the conversation.</p>
+            <label class="name-label" for="nameInput">YOUR DISPLAY NAME</label>
+            <div class="name-input-wrap"><span class="name-input-icon">@@</span><input id="nameInput" type="text" maxlength="100" placeholder="e.g. Alex" autocomplete="nickname" required /></div>
+            <button class="join-button" type="submit">Join the conversation <span>→</span></button>
+            <span class="dialog-footnote"><i></i> Your name appears next to your messages.</span>
+        </form>
+    </div>
+
+    <div class="toast-region" id="toastRegion" aria-live="assertive" aria-atomic="true"></div>
+</div>
 
 @section Scripts {
     <script src="~/microsoft/signalr/dist/browser/signalr.js"></script>
-    <script>
-        // define connection
-        const name = prompt("Enter your name:");
-        const connection = new signalR.HubConnectionBuilder()
-            .withUrl("/chat")
-            .build();
-
-        // call back function
-        connection.on("NewMessage", function (chatMessage) {
-            $("#ul").append($('<li>').text(chatMessage.sender + ": " + chatMessage.message));
-            // alert("Message broadcast from server");
-        });
-
-        // start connection
-        connection.start()
-            .then(function () {
-                console.log("Connection started");
-                // alert("Connection start");
-            })
-            .catch(function (err) {
-                console.error(err.toString());
-                alert("Connection failed: " + err.toString());
-            });
-
-        // define function
-        $("#sendButton").on("click", function () {
-            const message = $("#txt").val().trim();
-            if (!message) {
-                // alert("Please enter a message");
-                return;
-            }
-
-            if (connection.state !== signalR.HubConnectionState.Connected) {
-                alert("The chat connection is not ready yet. Please try again.");
-                return;
-            }
-
-            const chatMessage = {
-                sender: name,
-                message: message
-            };
-
-            connection.invoke("SendMessage", chatMessage)
-                .then(function () {
-                    $("#txt").val("");
-                    // alert("Send message to service");
-                })
-                .catch(function (err) {
-                    console.error(err.toString());
-                    alert("Send failed: " + err.toString());
-                });
-        });
-    </script>
+    <script src="~/js/chat.js" asp-append-version="true"></script>
 }
