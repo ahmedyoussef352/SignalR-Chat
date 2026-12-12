@@ -1,0 +1,66 @@
+﻿@{
+    ViewData["Title"] = "Index";
+}
+
+<h1>Chat</h1>
+<input type="text" id="txt" />
+<input type="button" value="send" id="sendButton" />
+<br />
+<ul id="ul"></ul>
+
+@section Scripts {
+    <script src="~/microsoft/signalr/dist/browser/signalr.js"></script>
+    <script>
+        // define connection
+        const name = prompt("Enter your name:");
+        const connection = new signalR.HubConnectionBuilder()
+            .withUrl("/chat")
+            .build();
+
+        // call back function
+        connection.on("NewMessage", function (chatMessage) {
+            $("#ul").append($('<li>').text(chatMessage.sender + ": " + chatMessage.message));
+            // alert("Message broadcast from server");
+        });
+
+        // start connection
+        connection.start()
+            .then(function () {
+                console.log("Connection started");
+                // alert("Connection start");
+            })
+            .catch(function (err) {
+                console.error(err.toString());
+                alert("Connection failed: " + err.toString());
+            });
+
+        // define function
+        $("#sendButton").on("click", function () {
+            const message = $("#txt").val().trim();
+            if (!message) {
+                // alert("Please enter a message");
+                return;
+            }
+
+            if (connection.state !== signalR.HubConnectionState.Connected) {
+                alert("The chat connection is not ready yet. Please try again.");
+                return;
+            }
+
+            const chatMessage = {
+                sender: name,
+                message: message
+            };
+
+            connection.invoke("SendMessage", chatMessage)
+                .then(function () {
+                    $("#txt").val("");
+                    // alert("Send message to service");
+                })
+                .catch(function (err) {
+                    console.error(err.toString());
+                    alert("Send failed: " + err.toString());
+                });
+        });
+    </script>
+}
